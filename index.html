@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Projetos do Paule</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <h1>📋 Projetos do Paule</h1>
+      <p class="subtitle" id="subtitle">carregando…</p>
+    </div>
+    <button class="btn-update" id="btn-update" type="button">↻ Atualizar</button>
+  </header>
+
+  <section class="filters">
+    <input
+      type="search"
+      id="search"
+      class="search-input"
+      placeholder="Buscar projeto…"
+      autocomplete="off"
+    />
+    <div class="chip-group" data-filter="tipo" aria-label="Filtro por tipo">
+      <button class="chip active" data-value="todos" type="button">Todos (tipo)</button>
+      <button class="chip" data-value="project" type="button">Projeto</button>
+      <button class="chip" data-value="user" type="button">Usuário</button>
+      <button class="chip" data-value="feedback" type="button">Feedback</button>
+      <button class="chip" data-value="reference" type="button">Referência</button>
+    </div>
+    <div class="chip-group" data-filter="status" aria-label="Filtro por status">
+      <button class="chip active" data-value="todos" type="button">Todos (status)</button>
+      <button class="chip" data-value="ativo" type="button">● Ativo</button>
+      <button class="chip" data-value="pausa" type="button">● Pausa</button>
+      <button class="chip" data-value="concluido" type="button">● Concluído</button>
+    </div>
+  </section>
+
+  <main>
+    <div class="cards-grid" id="cards-grid" aria-live="polite"></div>
+    <div class="empty-state" id="empty-state" hidden>
+      <p>Nenhum projeto encontrado com esses filtros.</p>
+    </div>
+    <div class="error-state" id="error-state" hidden>
+      <p>❌ Não foi possível carregar <code>dados.json</code>.</p>
+      <p>Execute <code>atualizar.py</code> primeiro (ou duplo-clique em <code>atualizar-e-abrir.bat</code>) e tente novamente.</p>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
