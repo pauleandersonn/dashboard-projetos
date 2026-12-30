@@ -7,6 +7,96 @@
 let allProjetos = [];
 let filters = { tipo: "todos", status: "todos", busca: "" };
 
+// Atualizações públicas de projetos, 30/12/2026. Não incluir dados privados.
+const publicProjects = [
+  {
+    "id": "wlm-estrategia",
+    "titulo": "We Love Memory",
+    "tipo": "project",
+    "status": "ativo",
+    "resumo": "Fotografia e filmagem documental de gestação, nascimento e primeiros dias.",
+    "proximo": "Apresentar o portfólio e produzir 30 roteiros em animação 3D.",
+    "porque": "Fortalecer a confiança e a identidade da marca.",
+    "tags": [
+      "Maternidade",
+      "Fotografia",
+      "Vídeo"
+    ],
+    "url": "https://pauleanderson-parto.netlify.app/"
+  },
+  {
+    "id": "dr-radar",
+    "titulo": "DR Radar",
+    "tipo": "project",
+    "status": "ativo",
+    "resumo": "Painel de oportunidades, eventos e prospecção. MVP local e monitoramentos independentes.",
+    "proximo": "Conferir fontes e acompanhar novas oportunidades.",
+    "tags": [
+      "Radar",
+      "CRM",
+      "Dados"
+    ]
+  },
+  {
+    "id": "dr-api",
+    "titulo": "DR API",
+    "tipo": "project",
+    "status": "pausa",
+    "resumo": "Protótipo de construtor de API com HTML, seletores e exportação Python/ToAPI.",
+    "proximo": "Retomar desenvolvimento após validação comercial.",
+    "tags": [
+      "ToAPI",
+      "API"
+    ]
+  },
+  {
+    "id": "dr-filmes",
+    "titulo": "DR Filmes",
+    "tipo": "project",
+    "status": "ativo",
+    "resumo": "Produção audiovisual, edição e eventos.",
+    "proximo": "Fortalecer portfólio, conteúdo profissional e relacionamentos comerciais.",
+    "tags": [
+      "Audiovisual",
+      "Eventos"
+    ]
+  },
+  {
+    "id": "dr-sports",
+    "titulo": "DR Sports",
+    "tipo": "project",
+    "status": "ativo",
+    "resumo": "Fotografia esportiva e cobertura de eventos; desenvolvimento do sistema de replay em etapa futura.",
+    "proximo": "Priorizar cobertura fotográfica de eventos.",
+    "tags": [
+      "Esportes",
+      "Fotografia"
+    ]
+  },
+  {
+    "id": "smartfotoid",
+    "titulo": "SmartFotoID",
+    "tipo": "project",
+    "status": "pausa",
+    "resumo": "Pesquisa e organização de fotografias esportivas.",
+    "proximo": "Revisitar validação tecnológica em etapa futura.",
+    "tags": [
+      "Fotografia",
+      "IA"
+    ]
+  }
+];
+const normalizeTitle = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function mergePublicProjects(localProjects) {
+  const result = localProjects.map(p => ({...p}));
+  for (const p of publicProjects) {
+    const i = result.findIndex(x => x.id === p.id || normalizeTitle(x.titulo) === normalizeTitle(p.titulo));
+    if (i < 0) result.push({...p, arquivo: ""});
+    else result[i] = {...result[i], ...p, id: result[i].id, arquivo: result[i].arquivo || ""};
+  }
+  return result;
+}
+
 // Cache de elementos DOM
 const els = {
   subtitle: document.getElementById("subtitle"),
@@ -38,13 +128,15 @@ async function loadData() {
     const res = await fetch("dados.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    allProjetos = data.projetos || [];
+    allProjetos = mergePublicProjects(Array.isArray(data.projetos) ? data.projetos : []);
     els.error.hidden = true;
     render();
   } catch (err) {
     console.error("Erro ao carregar dados.json:", err);
-    els.error.hidden = false;
-    els.grid.hidden = true;
+    allProjetos = mergePublicProjects([]);
+    els.error.hidden = true;
+    render();
+    els.subtitle.textContent += " · somente atualizações públicas (dados locais indisponíveis)";
   }
 }
 
@@ -131,8 +223,9 @@ function cardHTML(p) {
     : "";
 
   // Link do arquivo: file:// no Windows
-  const fileURL = "file:///" + p.arquivo.replace(/\\/g, "/");
-  const fileName = p.arquivo.split(/[\\/]/).pop();
+  const path = String(p.arquivo || "");
+  const fileURL = path ? "file:///" + path.replace(/\\/g, "/") : (p.url || "");
+  const fileName = path ? path.split(/[\\/]/).pop() : "Portfólio";
 
   return `
     <article class="card" data-id="${escapeHTML(p.id)}">
@@ -146,8 +239,8 @@ function cardHTML(p) {
       ${porqueHTML}
       ${tagsHTML}
       <div class="card-footer">
-        <a href="${escapeHTML(fileURL)}" target="_blank" rel="noopener">�� ${escapeHTML(fileName)}</a>
-        <span class="file-path" title="${escapeHTML(p.arquivo)}">${escapeHTML(p.arquivo)}</span>
+        ${fileURL ? `<a href="${escapeHTML(fileURL)}" target="_blank" rel="noopener">${escapeHTML(fileName)}</a>` : ""}
+        ${path ? `<span class="file-path" title="${escapeHTML(path)}">${escapeHTML(path)}</span>` : ""}
       </div>
     </article>
   `;
